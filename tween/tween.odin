@@ -33,21 +33,28 @@ new_callback :: proc(
 	callback: proc(tw: ^Tween(T)),
 	ease := ease.Ease.Linear,
 ) -> Tween(T) {
-	return {dur = dur, initial = initial, final = final, ease = ease, lerp = lerp, callback = callback}
+	return {
+		dur      = dur,
+		initial  = initial,
+		final    = final,
+		ease     = ease,
+		lerp     = lerp,
+		callback = callback,
+	}
 }
 
 update :: proc(tw: ^Tween($T), delta: time.Duration, ptr: ^T) {
-        if tw == nil || tw^ == {} {
-                return
-        }
+	if tw == nil || tw^ == {} {
+		return
+	}
 
 	tw.elapsed += delta
 
 	elapsed_clamped := min(tw.elapsed, tw.dur)
 	tw.progress = f32(elapsed_clamped) / f32(tw.dur)
-        
-        e := ease.ease(tw.ease, tw.progress)
-        ptr^ = tw.lerp(tw.initial, tw.final, e)
+
+	e := ease.ease(tw.ease, tw.progress)
+	ptr^ = tw.lerp(tw.initial, tw.final, e)
 
 	if tw.done {
 		return
@@ -55,25 +62,25 @@ update :: proc(tw: ^Tween($T), delta: time.Duration, ptr: ^T) {
 
 	if tw.elapsed >= tw.dur {
 		tw.done = true
-                if tw.callback != nil {
-                        tw.callback(tw)
-                }
+		if tw.callback != nil {
+			tw.callback(tw)
+		}
 	}
 }
 
 change_dur :: proc(tw: ^Tween($T), dur: time.Duration) {
-        change := f32(dur) / f32(tw.dur)
-        tw.dur = dur
-        tw.elapsed = time.Duration(f32(tw.elapsed) * change)
-        tw.progress = tw.progress * change
+	change := f32(dur) / f32(tw.dur)
+	tw.dur = dur
+	tw.elapsed = time.Duration(f32(tw.elapsed) * change)
+	tw.progress = tw.progress * change
 }
 
 reset :: proc(tw: ^Tween($T)) {
-        tw.done = false
-        tw.elapsed = 0
+	tw.done = false
+	tw.elapsed = 0
 }
 
 loop :: proc(tw: ^Tween($T)) {
-        reset(tw)
-        tw.final, tw.initial = tw.initial, tw.final
+	reset(tw)
+	tw.final, tw.initial = tw.initial, tw.final
 }
